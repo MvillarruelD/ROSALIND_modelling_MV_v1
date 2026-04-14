@@ -1,0 +1,81 @@
+# ─── Experiment identity ───────────────────────────────────────
+experiment:
+  id: "6_05"                    # Required. Used in filenames.
+  date: "2026-04-10"            # Optional. Auto-filled if omitted.
+  operator: "Matias"            # Optional.
+  notes: "SqrR Selex Ind Curve"  # Optional.
+
+# ─── Reaction parameters ──────────────────────────────────────
+reaction:
+  volume_uL: 10.0
+  replicates: 3                 # Technical replicates per condition
+  pipetting_error_pct: 10       # Extra volume to prepare
+  min_pipettable_uL: 0.5       # Smallest volume you trust
+
+# ─── Addition blocks (in order of pipetting) ──────────────────
+blocks:
+
+  # --- Master mix (always first) ---
+  - name: master_mix
+    volume_uL: auto             # Fills remaining after all other blocks
+    components:                 # List of reagents at fixed concentrations
+      - {name: "T7 IVT 10x Buffer", stock: 10.0, aim: 1}
+      - {name: "rNTP mix", stock: 25.0, aim: 2.5}
+      - {name: "TIPP", stock: 2, aim: 0.015}
+      - {name: "DFHBI-1T", stock: 4, aim: 0.020}
+      - {name: "DTT", stock: 1, aim: 0.0}
+      - {name: "SqrR", stock_uM: 53, aim_uM: 0.2}
+
+      # If RNAP goes in master mix (activator experiments):
+      #- {name: "T7 RNAP", stock_uM: 13.3, aim_uM: 0.8}
+
+  # --- DNA block ---
+  - name: dna
+    role: grouped               # Each template = one curve in the plot
+    volume_uL: 0.5
+    templates:
+      - {name: "1451", conc_ng_uL: 260, length_bp: 443, target_nM: 25}
+      - {name: "0785", conc_ng_uL: 230, length_bp: 323, target_nM: 25}
+      - {name: "Seq1", conc_ng_uL: 270, length_bp: 443, target_nM: 25}
+      - {name: "Seq57", conc_ng_uL: 230, length_bp: 443, target_nM: 25}
+
+  - name: inducer
+    role: titrated                # independent variable (x-axis)
+    volume_uL: 3.5
+    reagents:
+      - name: "GSSH"
+        stock_uM: 10000
+        range_uM: [0.100, 100]
+        n_points: 11
+        include_zero: true
+        spacing: log
+        diluent: "SqrR Storage Buffer Degassed"
+
+  - name: polymerase
+    role: constant                # RNAP added after TF equilibration
+    volume_uL: 1
+    reagents:
+      - {name: "T7 RNAP", stock_uM: 50, aim_uM: 5}
+
+# ─── Plate layout ─────────────────────────────────────────────
+plate:
+  region: "G1:L24"
+  block_rows: 1                 # Replicate block geometry
+  block_cols: 3                 # block_rows × block_cols must = replicates
+
+# ─── Analysis settings ────────────────────────────────────────
+analysis:
+  curve_model: auto             # auto, hill_induction, hill_repression
+  endpoint_hours: [1, 2]
+  r2_threshold: 0.95
+  outlier_method: grubbs        # grubbs or iqr
+  outlier_alpha: 0.05
+  failed_pct: 10.0              # % of per-condition max; tech rep comparison
+  dpi: 300
+  export_formats: [png]
+
+  # Fluorescence conversion & normalization (NEW)
+  mef_calibration: null         # µM-eq-FITC / fluorescence unit (set if you have calibration)
+  normalize: "none"             # "none" (default), "mef", or "max"
+                                # "mef": convert raw fluorescence to µM eq. FITC (needs mef_calibration)
+                                # "max": normalize each curve to its highest value (0-1 scale)

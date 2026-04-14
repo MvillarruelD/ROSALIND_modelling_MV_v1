@@ -1,0 +1,53 @@
+# DNA titration: vary template concentration
+experiment:
+  id: "6_04"
+  operator: "Matias"
+  notes: "DNA titration — finding linear range"
+
+reaction:
+  volume_uL: 10.0
+  replicates: 2
+  pipetting_error_pct: 10
+  min_pipettable_uL: 0.5
+
+blocks:
+  - name: master_mix
+    volume_uL: auto
+    components:
+      - {name: "T7 IVT 10x Buffer", stock: 10.0, aim: 1}
+      - {name: "rNTP mix",           stock: 25.0, aim: 2.5}
+      - {name: "TIPP",               stock: 2,    aim: 0.015}
+      - {name: "DFHBI-1T",           stock: 4,    aim: 0.020}
+      - {name: "DTT",                stock: 1,    aim: 0.0}
+      - {name: "T7 RNAP",            stock_uM: 50, aim_uM: 5}
+
+  - name: dna
+    role: titrated
+    volume_uL: 0.5
+    templates:
+      - name: "1451"
+        conc_ng_uL: 260
+        length_bp: 443
+        range_nM: [1, 100]
+        n_points: 8
+        include_zero: true
+        spacing: log
+
+  - name: transcription_factor
+    role: constant
+    volume_uL: 3.5
+    in_master_mix: true
+    reagents:
+      - {name: "SqrR", stock_uM: 53, target_uM: 1.0}
+
+plate:
+  region: "A1:D12"
+  block_rows: 1
+  block_cols: 2
+
+analysis:
+  curve_model: auto
+  endpoint_hours: [1]
+  r2_threshold: 0.95
+  dpi: 300
+  export_formats: [png]

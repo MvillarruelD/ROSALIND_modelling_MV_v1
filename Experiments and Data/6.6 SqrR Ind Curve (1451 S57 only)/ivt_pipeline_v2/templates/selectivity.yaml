@@ -1,0 +1,55 @@
+# Selectivity screen: multiple metals at fixed concentrations (categorical)
+experiment:
+  id: "6_05"
+  operator: "Matias"
+  notes: "Metal selectivity — multiple operators × metals"
+
+reaction:
+  volume_uL: 10.0
+  replicates: 2
+  pipetting_error_pct: 10
+  min_pipettable_uL: 0.5
+
+blocks:
+  - name: master_mix
+    volume_uL: auto
+    components:
+      - {name: "T7 IVT 10x Buffer", stock: 10.0, aim: 1}
+      - {name: "rNTP mix",           stock: 25.0, aim: 2.5}
+      - {name: "TIPP",               stock: 2,    aim: 0.015}
+      - {name: "DFHBI-1T",           stock: 4,    aim: 0.020}
+      - {name: "DTT",                stock: 1,    aim: 0.0}
+      - {name: "T7 RNAP",            stock_uM: 50, aim_uM: 5}
+      - {name: "SqrR",               stock_uM: 53, aim_uM: 1.0}
+
+  - name: dna
+    role: grouped
+    volume_uL: 0.5
+    templates:
+      - {name: "1451", conc_ng_uL: 260, length_bp: 443, target_nM: 25}
+      - {name: "0785", conc_ng_uL: 230, length_bp: 323, target_nM: 25}
+      - {name: "Seq1", conc_ng_uL: 270, length_bp: 443, target_nM: 25}
+
+  - name: inducer
+    role: grouped
+    volume_uL: 0.5
+    reagents:
+      - {name: "Pb2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Zn2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Cd2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Cu2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Ni2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Co2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "Mn2+",  master_stock_uM: 100000, target_uM: 10, diluent: "H2O"}
+      - {name: "H2O",   master_stock_uM: 0,      target_uM: 0,  diluent: "H2O"}
+
+plate:
+  region: "A1:H12"
+  block_rows: 1
+  block_cols: 2
+
+analysis:
+  curve_model: none
+  endpoint_hours: [1]
+  dpi: 300
+  export_formats: [png, svg]

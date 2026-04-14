@@ -1,0 +1,51 @@
+# Polymerase titration: titrate RNAP concentration
+experiment:
+  id: "6_03"
+  operator: "Matias"
+  notes: "T7 RNAP titration — optimal polymerase concentration"
+
+reaction:
+  volume_uL: 10.0
+  replicates: 2
+  pipetting_error_pct: 10
+  min_pipettable_uL: 0.5
+
+blocks:
+  - name: master_mix
+    volume_uL: auto
+    components:
+      - {name: "T7 IVT 10x Buffer", stock: 10.0, aim: 1}
+      - {name: "rNTP mix",           stock: 25.0, aim: 2.5}
+      - {name: "TIPP",               stock: 2,    aim: 0.015}
+      - {name: "DFHBI-1T",           stock: 4,    aim: 0.020}
+      - {name: "DTT",                stock: 1,    aim: 0.0}
+
+  - name: dna
+    role: grouped
+    volume_uL: 0.5
+    templates:
+      - {name: "1451", conc_ng_uL: 260, length_bp: 443, target_nM: 25}
+
+  - name: polymerase
+    role: titrated
+    volume_uL: 1
+    reagents:
+      - name: "T7 RNAP"
+        stock_uM: 50
+        range_uM: [0.5, 10]
+        n_points: 8
+        include_zero: true
+        spacing: log
+        diluent: "Storage buffer"
+
+plate:
+  region: "A1:D12"
+  block_rows: 1
+  block_cols: 2
+
+analysis:
+  curve_model: auto
+  endpoint_hours: [1]
+  r2_threshold: 0.95
+  dpi: 300
+  export_formats: [png]

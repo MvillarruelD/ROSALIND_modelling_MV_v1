@@ -1,0 +1,60 @@
+# Repression curve: titrate TF, RNAP as separate block
+experiment:
+  id: "6_02"
+  operator: "Matias"
+  notes: "SqrR repression — TF titration"
+
+reaction:
+  volume_uL: 10.0
+  replicates: 2
+  pipetting_error_pct: 10
+  min_pipettable_uL: 0.5
+
+blocks:
+  - name: master_mix
+    volume_uL: auto
+    components:
+      - {name: "T7 IVT 10x Buffer", stock: 10.0, aim: 1}
+      - {name: "rNTP mix",           stock: 25.0, aim: 2.5}
+      - {name: "TIPP",               stock: 2,    aim: 0.015}
+      - {name: "DFHBI-1T",           stock: 4,    aim: 0.020}
+      - {name: "DTT",                stock: 1,    aim: 0.0}
+
+  - name: dna
+    role: grouped
+    volume_uL: 0.5
+    templates:
+      - {name: "1451", conc_ng_uL: 260, length_bp: 443, target_nM: 25}
+      - {name: "0785", conc_ng_uL: 230, length_bp: 323, target_nM: 25}
+      - {name: "Seq1", conc_ng_uL: 270, length_bp: 443, target_nM: 25}
+      - {name: "Seq57", conc_ng_uL: 230, length_bp: 443, target_nM: 25}
+
+  - name: transcription_factor
+    role: titrated
+    volume_uL: 3.5
+    reagents:
+      - name: "SqrR"
+        stock_uM: 53
+        range_uM: [0.025, 2]
+        n_points: 12
+        include_zero: true
+        spacing: log
+        diluent: "1x IVT buffer"
+
+  - name: polymerase
+    role: constant
+    volume_uL: 1
+    reagents:
+      - {name: "T7 RNAP", stock_uM: 50, aim_uM: 5}
+
+plate:
+  region: "A1:H24"
+  block_rows: 1
+  block_cols: 2
+
+analysis:
+  curve_model: auto
+  endpoint_hours: [1]
+  r2_threshold: 0.95
+  dpi: 300
+  export_formats: [png]
